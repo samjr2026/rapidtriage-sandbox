@@ -1,0 +1,12 @@
+<!-- BUG INJECTED: RTM-TEST-003 — LCP regression via render-blocking script -->
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- BUG: synchronous script blocks rendering, LCP degrades from 1.2s → 4.8s -->
+  <script src="https://cdn.example.com/heavy-analytics.js"></script>
+  <script src="https://cdn.example.com/tracking.js"></script>
+</head>
+<body>
+  <img src="/hero.png" width="1200" height="630" alt="Hero">
+</body>
+</html>
