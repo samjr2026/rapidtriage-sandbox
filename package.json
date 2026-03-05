@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "firebase-tools": "^15.8.0",
+    "semver": "^7.7.4"
+  }
+}

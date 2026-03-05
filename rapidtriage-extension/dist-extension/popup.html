@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>RapidTriage DevTools</title>
+  <style>
+    :root {
+      --bg: #0f172a; --bg-card: #0d1526; --bg-deep: #060d1a;
+      --border: #1e3a5f; --border-light: #253352;
+      --text: #e2e8f0; --muted: #64748b; --muted2: #475569;
+      --accent: #2563eb; --accent-hover: #1d4ed8;
+      --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+      --purple: #8b5cf6; --teal: #14b8a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 420px; min-height: 580px; background: var(--bg); color: var(--text);
+           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; }
+
+    /* ── Header ── */
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border);
+               padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+    .header-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .header-logo span { font-size: 1.2rem; }
+    .header-badge { background: #052e16; border: 1px solid #166534; color: #86efac;
+                    padding: 1px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+    .header-actions { margin-left: auto; display: flex; gap: 6px; }
+    .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--muted);
+                padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; transition: all .15s; }
+    .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    /* ── Status bar ── */
+    .status-bar { background: var(--bg-deep); border-bottom: 1px solid var(--border);
+                  padding: 6px 14px; display: flex; align-items: center; gap: 12px; font-size: 11px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .status-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.error { background: var(--red); }
+    .status-text { color: var(--muted); flex: 1; }
+    .status-text strong { color: var(--text); }
+    .badge-count { background: var(--red); color: #fff; border-radius: 10px;
+                   padding: 1px 6px; font-size: 10px; font-weight: 700; display: none; }
+    .badge-count.visible { display: inline; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg-card); }
+    .tab { flex: 1; padding: 8px 4px; font-size: 11px; font-weight: 500; color: var(--muted);
+           background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent;
+           transition: all .15s; text-align: center; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Tab panels ── */
+    .panel { display: none; padding: 12px 14px; }
+    .panel.active { display: block; }
+
+    /* ── AI Triage panel ── */
+    .triage-intro { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 12px; }
+    .api-key-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .api-key-row input { flex: 1; background: var(--bg-deep); border: 1px solid var(--border-light);
+                         border-radius: 6px; padding: 7px 10px; color: var(--text); font-size: 11px; outline: none; }
+    .api-key-row input:focus { border-color: var(--accent); }
+    .api-key-row input::placeholder { color: var(--muted2); }
+
+    .triage-btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; padding: 9px 16px;
+                   border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+                   transition: all .15s; flex: 1; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: .5; cursor: wait; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted);
+                     padding: 9px 14px; border-radius: 7px; font-size: 12px; cursor: pointer; transition: all .15s; }
+    .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+    /* Triage result card */
+    .triage-result { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+                     padding: 12px; margin-top: 10px; display: none; }
+    .triage-result.visible { display: block; }
+    .result-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .confidence-badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid; }
+    .conf-high { background: #052e1622; border-color: var(--green); color: var(--green); }
+    .conf-med  { background: #78350f22; border-color: var(--amber); color: var(--amber); }
+    .conf-low  { background: #450a0a22; border-color: var(--red);   color: var(--red); }
+    .result-section { margin-bottom: 8px; }
+    .result-label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+    .result-body { color: var(--text); line-height: 1.5; font-size: 11.5px; }
+    .result-code { background: var(--bg-deep); border-radius: 5px; padding: 8px 10px;
+                   font-family: 'JetBrains Mono', Menlo, monospace; font-size: 10.5px;
+                   color: #7dd3fc; overflow-x: auto; white-space: pre; margin-top: 4px; }
+    .result-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .result-actions button { font-size: 11px; padding: 6px 12px; }
+
+    /* Error feed */
+    .error-feed { max-height: 180px; overflow-y: auto; }
+    .error-item { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 6px;
+                  padding: 8px 10px; margin-bottom: 6px; cursor: pointer; transition: border-color .15s; }
+    .error-item:hover { border-color: var(--accent); }
+    .error-item .err-msg { color: var(--red); font-size: 11px; font-family: monospace; white-space: nowrap;
+                            overflow: hidden; text-overflow: ellipsis; }
+    .error-item .err-meta { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .error-empty { color: var(--muted); font-size: 11px; text-align: center; padding: 24px 0; }
+
+    /* ── Capture panel ── */
+    .capture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .cap-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px;
+               padding: 10px 8px; cursor: pointer; text-align: center; transition: all .15s; color: var(--text); }
+    .cap-btn:hover { border-color: var(--accent); background: #1e3a5f22; }
+    .cap-btn .cap-icon { font-size: 1.4rem; margin-bottom: 4px; }
+    .cap-btn .cap-label { font-size: 11px; font-weight: 500; }
+    .cap-btn .cap-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .cap-btn.loading { opacity: .6; cursor: wait; }
+    .cap-btn.teal { border-color: #0d9488; }
+    .cap-btn.purple { border-color: var(--purple); }
+    .cap-btn.amber { border-color: var(--amber); }
+    .cap-btn.blue { border-color: var(--accent); }
+
+    /* Session row */
+    .session-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px;
+                   padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .session-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .session-info { flex: 1; }
+    .session-id { font-size: 11px; color: var(--text); font-family: monospace; }
+    .session-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .session-end { background: none; border: 1px solid var(--border); color: var(--muted);
+                   padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size: 10px; }
+
+    /* ── Audit panel ── */
+    .audit-url-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .audit-url-row input { flex: 1; background: var(--bg-deep); border: 1px solid var(--border-light);
+                            border-radius: 6px; padding: 7px 10px; color: var(--text); font-size: 11px; outline: none; }
+    .audit-url-row input:focus { border-color: var(--accent); }
+    .audit-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .audit-cat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+                 padding: 3px 10px; font-size: 10px; cursor: pointer; color: var(--muted); transition: all .15s; }
+    .audit-cat.selected { border-color: var(--accent); color: var(--accent); background: #2563eb22; }
+    .scores-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .score-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px;
+                  padding: 10px 6px; text-align: center; }
+    .score-val { font-size: 1.4rem; font-weight: 700; }
+    .score-name { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+    /* ── Results / log area ── */
+    .results-area { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 7px;
+                    padding: 10px; max-height: 130px; overflow-y: auto; margin-top: 8px; }
+    .results-area pre { font-family: monospace; font-size: 10px; color: #94a3b8; white-space: pre-wrap; word-break: break-all; }
+    .log-entry { padding: 4px 0; border-bottom: 1px solid #0d1526; font-size: 10.5px; }
+    .log-entry:last-child { border-bottom: none; }
+    .log-entry.err { color: var(--red); }
+    .log-entry.warn { color: var(--amber); }
+    .log-entry.ok  { color: var(--green); }
+    .log-entry.info { color: var(--muted); }
+
+    /* ── Footer ── */
+    .footer { background: var(--bg-deep); border-top: 1px solid var(--border);
+              padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-link { color: var(--muted); font-size: 10px; text-decoration: none; }
+    .footer-link:hover { color: var(--text); }
+    .footer-server { font-size: 10px; color: var(--muted2); }
+    .footer-server span { color: var(--muted); font-family: monospace; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; } 
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-logo">
+    <span>🔱</span> RapidTriageME
+    <span class="header-badge">v3.3.0</span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="btn-dashboard" title="Open Dashboard">📊</button>
+    <button class="icon-btn" id="btn-settings" title="Settings">⚙️</button>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <div class="status-text" id="status-text">Connecting…</div>
+  <span class="badge-count" id="error-badge">0</span>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" data-tab="triage">🔍 AI Triage</button>
+  <button class="tab" data-tab="capture">📸 Capture</button>
+  <button class="tab" data-tab="audit">🔦 Audits</button>
+  <button class="tab" data-tab="logs">📋 Logs</button>
+</div>
+
+<!-- ── TAB: AI TRIAGE ── -->
+<div class="panel active" id="panel-triage">
+  <p class="triage-intro">Paste an error or click an item from the live feed — AI diagnoses it with a confidence score and suggests a fix.</p>
+
+  <!-- API Key row -->
+  <div class="api-key-row">
+    <input type="password" id="api-key-input" placeholder="API key (rtm_live_…) — optional for Pro features" autocomplete="off">
+    <button class="btn-secondary" id="btn-save-key" style="white-space:nowrap">Save 🔑</button>
+  </div>
+
+  <!-- Error feed: live JS errors captured from page -->
+  <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Live Error Feed</span>
+    <button class="btn-secondary" id="btn-clear-feed" style="font-size:10px;padding:3px 8px">Clear</button>
+  </div>
+  <div class="error-feed" id="error-feed">
+    <div class="error-empty" id="feed-empty">No errors captured yet.<br>Browse the page — errors appear here automatically.</div>
+  </div>
+
+  <!-- Manual triage input -->
+  <div style="margin:10px 0 6px;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Or paste error manually</div>
+  <textarea id="manual-error" placeholder="TypeError: Cannot read properties of undefined&#10;  at auth.ts:49:12" 
+    style="width:100%;height:64px;background:var(--bg-deep);border:1px solid var(--border-light);border-radius:6px;
+           padding:8px;color:var(--text);font-family:monospace;font-size:10.5px;resize:none;outline:none"></textarea>
+
+  <div class="triage-btn-row" style="margin-top:8px">
+    <button class="btn-primary" id="btn-triage">⚡ Run AI Triage</button>
+    <button class="btn-secondary" id="btn-triage-page">Triage Page Errors</button>
+  </div>
+
+  <!-- Result card -->
+  <div class="triage-result" id="triage-result">
+    <div class="result-header">
+      <span>🤖 AI Analysis</span>
+      <span class="confidence-badge" id="conf-badge">—</span>
+      <span style="margin-left:auto;font-size:10px;color:var(--muted)" id="result-session"></span>
+    </div>
+    <div class="result-section">
+      <div class="result-label">Probable Cause</div>
+      <div class="result-body" id="result-cause">—</div>
+    </div>
+    <div class="result-section">
+      <div class="result-label">Suggested Fix</div>
+      <div class="result-body" id="result-fix">—</div>
+    </div>
+    <div class="result-section" id="code-section" style="display:none">
+      <div class="result-label">Code Fix</div>
+      <div class="result-code" id="result-code"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-secondary" id="btn-copy-fix">📋 Copy Fix</button>
+      <button class="btn-secondary" id="btn-open-pr">🐙 Open PR</button>
+      <button class="btn-secondary" id="btn-open-dashboard-result">📊 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB: CAPTURE ── -->
+<div class="panel" id="panel-capture">
+  <div class="capture-grid">
+    <button class="cap-btn blue" id="btn-screenshot">
+      <div class="cap-icon">📸</div>
+      <div class="cap-label">Screenshot</div>
+      <div class="cap-desc">Visible tab PNG</div>
+    </button>
+    <button class="cap-btn teal" id="btn-console">
+      <div class="cap-icon">🖥️</div>
+      <div class="cap-label">Console Logs</div>
+      <div class="cap-desc">All log entries</div>
+    </button>
+    <button class="cap-btn amber" id="btn-console-errors">
+      <div class="cap-icon">🚨</div>
+      <div class="cap-label">Console Errors</div>
+      <div class="cap-desc">Errors only</div>
+    </button>
+    <button class="cap-btn teal" id="btn-network">
+      <div class="cap-icon">🌐</div>
+      <div class="cap-label">Network Logs</div>
+      <div class="cap-desc">All requests</div>
+    </button>
+    <button class="cap-btn amber" id="btn-network-errors">
+      <div class="cap-icon">⛔</div>
+      <div class="cap-label">Network Errors</div>
+      <div class="cap-desc">Failed requests</div>
+    </button>
+    <button class="cap-btn purple" id="btn-inspect">
+      <div class="cap-icon">🔎</div>
+      <div class="cap-label">Inspect Element</div>
+      <div class="cap-desc">CSS + XPath</div>
+    </button>
+  </div>
+
+  <!-- Session management -->
+  <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Active Session</span>
+    <button class="btn-secondary" id="btn-new-session" style="font-size:10px;padding:3px 10px">+ New Session</button>
+  </div>
+  <div id="session-display">
+    <div style="color:var(--muted);font-size:11px;text-align:center;padding:12px 0">No active session. Click + New Session.</div>
+  </div>
+
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <button class="btn-secondary" id="btn-attach" style="flex:1">🔗 Attach Tab</button>
+    <button class="btn-secondary" id="btn-devtools" style="flex:1">🛠 DevTools</button>
+    <button class="btn-secondary" id="btn-wipe-logs" style="flex:1;color:var(--red);border-color:var(--red)">🗑 Wipe</button>
+  </div>
+
+  <div class="results-area" id="capture-results" style="margin-top:10px">
+    <div style="color:var(--muted);font-size:11px">Capture results appear here</div>
+  </div>
+</div>
+
+<!-- ── TAB: AUDITS ── -->
+<div class="panel" id="panel-audit">
+  <div class="audit-url-row">
+    <input type="text" id="audit-url" placeholder="https://your-app.com">
+    <button class="btn-primary" id="btn-run-audit" style="flex:none;padding:8px 14px">Run</button>
+  </div>
+  <div class="audit-cats">
+    <span class="audit-cat selected" data-cat="performance">Performance</span>
+    <span class="audit-cat selected" data-cat="accessibility">Accessibility</span>
+    <span class="audit-cat selected" data-cat="seo">SEO</span>
+    <span class="audit-cat selected" data-cat="best-practices">Best Practices</span>
+  </div>
+  <div class="scores-grid" id="scores-grid" style="display:none"></div>
+  <div class="results-area" id="audit-results">
+    <div style="color:var(--muted);font-size:11px">Enter a URL and click Run to start a Lighthouse audit.</div>
+  </div>
+</div>
+
+<!-- ── TAB: LOGS ── -->
+<div class="panel" id="panel-logs">
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <button class="btn-secondary" id="btn-debug-mode" style="flex:1;font-size:11px">🐛 Debug Mode</button>
+    <button class="btn-secondary" id="btn-audit-mode" style="flex:1;font-size:11px">🔦 Audit Mode</button>
+    <button class="btn-secondary" id="btn-clear-logs" style="font-size:11px;color:var(--muted)">Clear</button>
+  </div>
+  <div class="results-area" id="activity-log" style="max-height:340px">
+    <div style="color:var(--muted);font-size:11px">Activity appears here</div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <a class="footer-link" href="https://rapidtriage.me" target="_blank">rapidtriage.me</a>
+  <div class="footer-server">Server: <span id="footer-server">detecting…</span></div>
+  <a class="footer-link" href="https://rapidtriage.me/api-docs" target="_blank">API Docs</a>
+</div>
+
+<script src="config.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

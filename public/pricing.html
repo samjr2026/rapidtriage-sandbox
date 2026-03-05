@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — RapidTriageME</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--primary:#00d9ff;--bg:#0F172A;--surface:#1E293B;--border:#334155;--text:#F8FAFC;--muted:#94A3B8;--green:#22c55e}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    a{color:var(--primary);text-decoration:none}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:1px solid var(--border)}
+    .logo{font-size:1.2rem;font-weight:700;color:var(--primary);letter-spacing:-0.5px}
+    .nav-links{display:flex;gap:24px;align-items:center}
+    .nav-links a{color:var(--muted);font-size:.9rem;transition:color .2s}
+    .nav-links a:hover{color:var(--text)}
+    .btn-nav{background:var(--primary);color:#0F172A!important;padding:8px 18px;border-radius:8px;font-weight:600;font-size:.875rem!important}
+    .hero{text-align:center;padding:72px 24px 48px}
+    .hero h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:800;letter-spacing:-1px;line-height:1.15}
+    .hero p{margin-top:16px;color:var(--muted);font-size:1.1rem;max-width:560px;margin-inline:auto}
+    .toggle-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px}
+    .toggle-label{font-size:.9rem;font-weight:500;color:var(--muted)}
+    .toggle-label.active{color:var(--text)}
+    .toggle{width:44px;height:24px;background:var(--border);border-radius:999px;cursor:pointer;border:none;position:relative;transition:background .2s}
+    .toggle.on{background:var(--primary)}
+    .toggle-thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s}
+    .toggle.on .toggle-thumb{transform:translateX(20px)}
+    .badge-save{background:#14532d;color:var(--green);font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s;position:relative}
+    .card:hover{border-color:#4B6080;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+    .card.featured{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),0 8px 32px rgba(0,217,255,.15)}
+    .badge-popular{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#0F172A;font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+    .tier-name{font-size:1rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .tier-desc{margin-top:6px;font-size:.875rem;color:var(--muted)}
+    .price{margin-top:20px}
+    .price-amount{font-size:2.75rem;font-weight:800;letter-spacing:-1px}
+    .price-unit{font-size:.9rem;color:var(--muted);margin-left:4px}
+    .price-note{font-size:.8rem;color:var(--muted);margin-top:4px}
+    .features{list-style:none;margin:24px 0;flex:1;display:flex;flex-direction:column;gap:12px}
+    .features li{display:flex;align-items:flex-start;gap:10px;font-size:.875rem}
+    .check{width:18px;height:18px;flex-shrink:0;color:var(--green)}
+    .check.accent{color:var(--primary)}
+    .feat-text{color:#CBD5E1}
+    .feat-text.highlight{color:var(--text);font-weight:500}
+    .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:10px;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+    .cta-primary{background:var(--primary);color:#0F172A}
+    .cta-primary:hover{background:#33e4ff}
+    .cta-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .cta-secondary:hover{border-color:var(--muted);background:rgba(255,255,255,.04)}
+    .cta-outline{background:transparent;color:var(--primary);border:1px solid var(--primary)}
+    .cta-outline:hover{background:rgba(0,217,255,.08)}
+    .section-compare{max-width:1100px;margin:0 auto 80px;padding:0 24px}
+    .section-compare h2{font-size:1.5rem;font-weight:700;margin-bottom:24px;text-align:center}
+    .compare-table{width:100%;border-collapse:collapse;font-size:.875rem}
+    .compare-table th{padding:12px 16px;text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border)}
+    .compare-table td{padding:12px 16px;border-bottom:1px solid rgba(51,65,85,.5);color:#CBD5E1}
+    .compare-table tr:last-child td{border-bottom:none}
+    .compare-table td:first-child{font-weight:500;color:var(--text)}
+    .tick{color:var(--green);font-size:1rem}
+    .dash{color:var(--border)}
+    footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+    @media(max-width:640px){.nav{padding:16px 20px}.nav-links{display:none}.grid{padding:0 16px 60px}.hero{padding:48px 16px 32px}}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="/">⚡ RapidTriageME</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/docs">Docs</a>
+    <a href="https://github.com/siri1410/smartrapidtriage" target="_blank">GitHub</a>
+    <a class="btn-nav" href="/login.html">Sign In</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Incident triage that pays<br>for itself in the first hour</h1>
+  <p>Per-seat pricing. No hidden limits on repos, incidents, or AI calls. Cancel any time.</p>
+  <div class="toggle-wrap">
+    <span class="toggle-label active" id="lbl-monthly">Monthly</span>
+    <button class="toggle" id="billing-toggle" onclick="toggleBilling()">
+      <span class="toggle-thumb"></span>
+    </button>
+    <span class="toggle-label" id="lbl-annual">Annual <span class="badge-save">Save 20%</span></span>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Free -->
+  <div class="card">
+    <div class="tier-name">Free</div>
+    <div class="tier-desc">Try it — no credit card needed</div>
+    <div class="price">
+      <span class="price-amount">$0</span>
+      <span class="price-unit">forever</span>
+      <div class="price-note">1 user · 1 repo</div>
+    </div>
+    <ul class="features">
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">1 repository</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">50 AI triage calls/month</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">MCP server (Claude / Cursor)</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">7-day incident history</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Community support</span></li>
+    </ul>
+    <a class="cta cta-secondary" href="/login.html?signup=true">Get Started Free</a>
+  </div>
+
+  <!-- Pro -->
+  <div class="card featured">
+    <div class="badge-popular">Most Popular</div>
+    <div class="tier-name" style="color:var(--primary)">Pro</div>
+    <div class="tier-desc">For teams that ship fast</div>
+    <div class="price">
+      <span class="price-amount" id="pro-price">$15</span>
+      <span class="price-unit">/seat/mo</span>
+      <div class="price-note" id="pro-note">Billed monthly</div>
+    </div>
+    <ul class="features">
+      <li><svg class="check accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text highlight">Unlimited repositories</span></li>
+      <li><svg class="check accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text highlight">Unlimited AI triage calls</span></li>
+      <li><svg class="check accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text highlight">MCP server + API access</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Slack + PagerDuty webhooks</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">90-day incident history</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Priority email support</span></li>
+    </ul>
+    <a class="cta cta-primary" href="/login.html?signup=true&plan=pro">Start Pro Trial</a>
+  </div>
+
+  <!-- Team -->
+  <div class="card">
+    <div class="tier-name">Team</div>
+    <div class="tier-desc">Bulk pricing for 10+ seats</div>
+    <div class="price">
+      <span class="price-amount" id="team-price">$12</span>
+      <span class="price-unit">/seat/mo</span>
+      <div class="price-note" id="team-note">10+ seats · billed monthly</div>
+    </div>
+    <ul class="features">
+      <li><svg class="check accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text highlight">Everything in Pro</span></li>
+      <li><svg class="check accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text highlight">Volume discount (10+ seats)</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Centralized billing</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Org-wide dashboard</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Unlimited incident history</span></li>
+      <li><svg class="check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="feat-text">Dedicated Slack channel</span></li>
+    </ul>
+    <a class="cta cta-outline" href="mailto:hello@rapidtriage.me?subject=Team%20Plan%20Inquiry">Talk to Sales</a>
+  </div>
+
+</div>
+
+<div class="section-compare">
+  <h2>Compare plans</h2>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Free</th>
+        <th>Pro</th>
+        <th>Team</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Repositories</td><td>1</td><td>Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>AI Triage calls/month</td><td>50</td><td>Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>MCP server (Claude/Cursor)</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>Incident history</td><td>7 days</td><td>90 days</td><td>Unlimited</td></tr>
+      <tr><td>Slack webhooks</td><td><span class="dash">—</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>PagerDuty integration</td><td><span class="dash">—</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>API access</td><td><span class="dash">—</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>Org-wide dashboard</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>Volume discount</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="tick">✓</span></td></tr>
+      <tr><td>Support</td><td>Community</td><td>Priority email</td><td>Dedicated Slack</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  <p>© 2026 RapidTriageME · <a href="/">Home</a> · <a href="/login.html">Sign In</a> · <a href="mailto:hello@rapidtriage.me">hello@rapidtriage.me</a></p>
+</footer>
+
+<script>
+  let isAnnual = false;
+  function toggleBilling() {
+    isAnnual = !isAnnual;
+    const toggle = document.getElementById('billing-toggle');
+    toggle.classList.toggle('on', isAnnual);
+    document.getElementById('lbl-monthly').classList.toggle('active', !isAnnual);
+    document.getElementById('lbl-annual').classList.toggle('active', isAnnual);
+    document.getElementById('pro-price').textContent = isAnnual ? '$12' : '$15';
+    document.getElementById('pro-note').textContent = isAnnual ? 'Billed annually ($144/seat/yr)' : 'Billed monthly';
+    document.getElementById('team-price').textContent = isAnnual ? '$10' : '$12';
+    document.getElementById('team-note').textContent = isAnnual ? '10+ seats · billed annually' : '10+ seats · billed monthly';
+  }
+</script>
+</body>
+</html>

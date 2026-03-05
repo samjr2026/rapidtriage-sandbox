@@ -1,0 +1,93 @@
+{
+  "manifest_version": 3,
+  "name": "RapidTriage DevTools",
+  "version": "3.3.0",
+  "description": "AI-powered browser debugging: capture errors, console logs, network requests & screenshots. One-click AI triage with confidence scores and code fixes. Works with Claude MCP.",
+  "devtools_page": "devtools.html",
+  "permissions": [
+    "scripting",
+    "activeTab",
+    "storage",
+    "tabs",
+    "webNavigation",
+    "debugger",
+    "action"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "RapidTriage Controls",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "config.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Open RapidTriage popup"
+    },
+    "take-screenshot": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Take screenshot"
+    },
+    "inspect-element": {
+      "suggested_key": {
+        "default": "Alt+Shift+I"
+      },
+      "description": "Inspect element"
+    },
+    "toggle-debug": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Toggle debug mode"
+    }
+  },
+  "homepage_url": "https://rapidtriage.me",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "config.js",
+        "panel.html",
+        "panel-init.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+name: RapidTriageME [YAR-RTM]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pipeline:
+    uses: siri1410/yarlis-portfolio/.github/workflows/_pipeline.yml@main
+    with:
+      yar_id: "YAR-RTM-PROD"
+      domain: rtm
+      app_type: firebase-hosting
+      project_id: rapidtriage-me
+      node_version: "20"
+      run_e2e: true
+      deploy_staging: true
+      deploy_prod: true
+      base_url_prod: https://rapidtriage.me
+      base_url_staging: https://rapidtriage-me--staging-hb55sy3z.web.app
+    secrets:
+      WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
+      WIF_SA: ${{ secrets.GCP_WIF_SA_RTM }}

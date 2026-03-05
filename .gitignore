@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build artifacts — compiled output, never commit
+functions/lib/
+functions/lib-esm/
+dist/
+.next/
+out/
+
+# Environment files — NEVER commit secrets
+.env
+.env.local
+.env.*.local
+functions/.env.local
+# functions/.env is ok to track (no secrets, only safe config)
+# but explicitly exclude secrets pattern:
+*.secret
+*.secrets
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+ui-debug.log
+
+# Test artifacts
+playwright-report/
+test-results/
+e2e-screenshots/
+coverage/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/settings.json
+.idea/
+
+# Misc
+*.log
+*.local
